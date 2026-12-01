@@ -30,5 +30,6 @@ Hosted with GitHub Pages from the `main` branch (root).
 
 ## Connect
 
+- Email — [sehalchodankar11@gmail.com](mailto:sehalchodankar11@gmail.com)
 - LinkedIn — [in/sehal-chodankar](https://www.linkedin.com/in/sehal-chodankar/)
 - GitHub — [sehscape](https://github.com/sehscape)

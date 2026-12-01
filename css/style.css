@@ -802,6 +802,7 @@ main { position: relative; }
 .contact-links a:hover { padding-left: 18px; color: var(--accent); }
 .cl-k { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); }
 .cl-v { font: 700 clamp(20px, 2.4vw, 30px)/1.1 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.cl-v.cl-email { font-size: clamp(18px, 2vw, 26px); overflow-wrap: normal; }
 .cl-a { font-size: 22px; transition: transform .35s var(--ease); }
 .contact-links a:hover .cl-a { transform: translate(4px, -4px); }
 
