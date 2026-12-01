@@ -1,541 +1,553 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="is-loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sehal Chodankar · AI &amp; Data Science</title>
+<title>Sehal Chodankar — AI &amp; Data Science</title>
 <meta name="description" content="Sehal Chodankar — AI & Data Science (PGP, Jio Institute '27). Voice AI agents, RAG systems, computer vision and data engineering.">
 <meta name="author" content="Sehal Chodankar">
-<meta property="og:title" content="Sehal Chodankar · AI & Data Science">
-<meta property="og:description" content="Strategy on the board. Intelligence in the model. Voice agents, RAG and computer vision that hold up in the real world.">
+<meta property="og:title" content="Sehal Chodankar — AI & Data Science">
+<meta property="og:description" content="Strategy on the board. Intelligence in the model.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#f4f0e6">
+<meta name="theme-color" content="#07070a">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<script>
-  (function () {
-    try {
-      var t = localStorage.getItem('sc-theme');
-      if (t) document.documentElement.setAttribute('data-theme', t);
-    } catch (e) {}
-  })();
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500..800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.css">
+<link rel="stylesheet" href="css/style.css?v=14">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
 </script>
 </head>
 <body>
-<a class="skip" href="#about">Skip to content</a>
 
-<!-- ============ TOP BAR ============ -->
-<header class="topbar" id="topbar">
-  <a href="#opening" class="brand" aria-label="Sehal Chodankar — home">
-    <span class="brand-mark" aria-hidden="true">♞</span>
-    <span class="brand-name">sehal<span class="accent">.</span>chodankar</span>
+<!-- ================= LOADER ================= -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-grid" id="loaderGrid"></div>
+  <div class="loader-meta">
+    <span class="mono">Setting up the board</span>
+    <span class="loader-count" id="loaderCount">00</span>
+  </div>
+</div>
+
+<!-- ================= CURSOR ================= -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="cursor-ring" id="cursorRing"><span class="cursor-label" id="cursorLabel"></span></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+</div>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <a href="#top" class="logo magnetic" data-cursor="Top" aria-label="Sehal Chodankar — back to top">
+    <span class="logo-mark" aria-hidden="true">♞</span>
+    <span class="logo-text">Sehal<em>Chodankar</em></span>
   </a>
-  <nav class="toplinks" aria-label="Primary">
-    <a href="#about">About</a>
-    <a href="#experience">Experience</a>
-    <a href="#projects">Projects</a>
-    <a href="#research">Research</a>
-    <a href="#skills">Skills</a>
-    <a href="#education">Education</a>
-    <a href="#endgame">Contact</a>
-  </nav>
-  <div class="top-actions">
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Switch sides">
-      <span class="tb-w" aria-hidden="true">♔</span><span class="tb-b" aria-hidden="true">♚</span>
+  <div class="nav-now mono" aria-hidden="true"><span id="navNum">00</span><i></i><span id="navName">Opening</span></div>
+  <div class="nav-right">
+    <a class="pill magnetic" href="assets/Sehal_Chodankar_Resume.pdf" target="_blank" rel="noopener" data-cursor="PDF">Résumé</a>
+    <button class="menu-toggle magnetic" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="menu-word">Menu</span>
+      <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
     </button>
-    <a class="btn btn-small" href="assets/Sehal_Chodankar_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
-    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
 
-<div class="mobile-menu" id="mobileMenu" hidden>
-  <a href="#about"><i>7</i>About</a>
-  <a href="#experience"><i>6</i>Experience</a>
-  <a href="#projects"><i>5</i>Projects</a>
-  <a href="#research"><i>4</i>Research</a>
-  <a href="#skills"><i>3</i>Skills</a>
-  <a href="#education"><i>2</i>Education</a>
-  <a href="#endgame"><i>1</i>Contact</a>
-</div>
-
-<!-- ============ RANK RAIL ============ -->
-<nav class="rail" id="rail" aria-label="Section progress">
-  <a href="#opening" data-target="opening"><b>8</b><span>Opening</span></a>
-  <a href="#about" data-target="about"><b>7</b><span>About</span></a>
-  <a href="#experience" data-target="experience"><b>6</b><span>Experience</span></a>
-  <a href="#projects" data-target="projects"><b>5</b><span>Projects</span></a>
-  <a href="#research" data-target="research"><b>4</b><span>Research</span></a>
-  <a href="#skills" data-target="skills"><b>3</b><span>Skills</span></a>
-  <a href="#education" data-target="education"><b>2</b><span>Education</span></a>
-  <a href="#endgame" data-target="endgame"><b>1</b><span>Endgame</span></a>
-  <div class="rail-knight" id="railKnight" aria-hidden="true">♞</div>
+<nav class="menu" id="menu" aria-label="Main" hidden>
+  <div class="menu-bg" aria-hidden="true"></div>
+  <ol class="menu-links">
+    <li><a href="#work"><span class="mono">01</span>Work</a></li>
+    <li><a href="#experience"><span class="mono">02</span>Experience</a></li>
+    <li><a href="#research"><span class="mono">03</span>Research</a></li>
+    <li><a href="#skills"><span class="mono">04</span>Skills</a></li>
+    <li><a href="#journey"><span class="mono">05</span>Journey</a></li>
+    <li><a href="#contact"><span class="mono">06</span>Contact</a></li>
+  </ol>
+  <div class="menu-foot">
+    <a href="mailto:sehalchodankar11@gmail.com">sehalchodankar11@gmail.com</a>
+    <div>
+      <a href="https://www.linkedin.com/in/sehal-chodankar/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://github.com/sehscape" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
 </nav>
 
 <main>
 
-<!-- ============ HERO ============ -->
-<section class="hero" id="opening" aria-labelledby="h-hero">
-  <div class="hero-text">
-    <p class="kicker reveal"><span class="dot"></span> AI &amp; Data Science · Jio Institute ’27</p>
-    <h1 id="h-hero" class="hero-name reveal">
-      <span class="line">Sehal</span>
-      <span class="line outline">Chodankar</span>
+<!-- ================= HERO ================= -->
+<section class="hero" id="top" data-name="Opening" aria-labelledby="hero-title">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="hero-fallback" aria-hidden="true"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow reveal-up"><span class="live-dot"></span>AI &amp; Data Science · Jio Institute ’27</p>
+    <h1 class="hero-title" id="hero-title" aria-label="Sehal Chodankar">
+      <span class="ht-line ht-1" aria-hidden="true">Sehal</span>
+      <span class="ht-line ht-2" aria-hidden="true">Chodankar</span>
     </h1>
-    <p class="hero-lead reveal">
+    <p class="hero-sub reveal-up">
       Strategy on the board. <em>Intelligence in the model.</em><br>
-      A chess medalist who now builds AI that <span class="rotator" id="rotator" aria-live="polite">listens in ten languages</span>.
+      I build AI that <span class="swap" id="swap">listens in ten languages</span>
     </p>
-    <div class="hero-cta reveal">
-      <a class="btn" href="#projects">See the moves <span aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost" href="#endgame">Your move</a>
-    </div>
-    <dl class="hero-stats reveal">
-      <div><dt>IEEE</dt><dd>published researcher</dd></div>
-      <div><dt>~0.7s</dt><dd>voice agent first audio</dd></div>
-      <div><dt>87%</dt><dd>RAG Hit@5, up from 69%</dd></div>
-      <div><dt>8.14</dt><dd>B.E. CGPA</dd></div>
-    </dl>
-  </div>
-
-  <figure class="hero-board reveal" aria-label="An animated chessboard replaying the 1858 Opera Game">
-    <div class="board-wrap">
-      <div class="eval" aria-hidden="true"><div class="eval-fill" id="evalFill"></div></div>
-      <div id="heroBoard"></div>
-    </div>
-    <figcaption class="board-cap">
-      <div class="board-cap-top">
-        <span class="mono small">Morphy vs. Duke Karl &amp; Count Isouard · Paris, 1858</span>
-        <button class="icon-btn" id="heroToggle" type="button" aria-label="Pause the replay">❚❚</button>
-      </div>
-      <ol class="movelist" id="moveList" aria-label="Move list"></ol>
-    </figcaption>
-  </figure>
-
-  <a href="#about" class="scroll-cue" aria-label="Scroll to About"><span></span></a>
-</section>
-
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <span>Python</span><i>◆</i><span>LangChain</span><i>◆</i><span>RAG</span><i>◆</i><span>Agentic AI</span><i>◆</i><span>FastAPI</span><i>◆</i><span>YOLOv8</span><i>◆</i><span>PySpark</span><i>◆</i><span>Microsoft Fabric</span><i>◆</i><span>Gemini Live API</span><i>◆</i><span>React</span><i>◆</i><span>PostgreSQL</span><i>◆</i><span>RAGAS</span><i>◆</i>
-    <span>Python</span><i>◆</i><span>LangChain</span><i>◆</i><span>RAG</span><i>◆</i><span>Agentic AI</span><i>◆</i><span>FastAPI</span><i>◆</i><span>YOLOv8</span><i>◆</i><span>PySpark</span><i>◆</i><span>Microsoft Fabric</span><i>◆</i><span>Gemini Live API</span><i>◆</i><span>React</span><i>◆</i><span>PostgreSQL</span><i>◆</i><span>RAGAS</span><i>◆</i>
-  </div>
-</div>
-
-<!-- ============ ABOUT ============ -->
-<section class="section" id="about" aria-labelledby="h-about">
-  <header class="sec-head reveal">
-    <p class="sec-num"><span>7</span> About</p>
-    <h2 id="h-about" class="sec-title">Every good move starts<br>with <em>reading the board.</em></h2>
-  </header>
-
-  <div class="about-grid">
-    <div class="portrait reveal">
-      <div class="portrait-frame">
-        <img src="assets/sehal.png" alt="Portrait of Sehal Chodankar" width="200" height="200" loading="lazy">
-      </div>
-      <div class="portrait-tag mono">♕ Goa, India</div>
-    </div>
-
-    <div class="about-copy reveal">
-      <p class="lead">I'm an AI &amp; Data Science postgraduate at <strong>Jio Institute</strong> with a B.E. in Computer Engineering from Goa — and I learned to think in moves long before I learned to write them in Python.</p>
-      <p>Chess taught me to read the position before reaching for a piece: cluster gold in 2013, regional gold and silver in 2014, and a seat at the nationals the same year. I bring that same habit to AI. Before choosing a model, I want to know who will use it, what failure costs, and how we'll measure that it worked.</p>
-      <p>That's why my projects look the way they do — voice agents that answer farmers in Punjabi, retrieval systems engineered never to confuse a cat with a dog, and a claims assistant that calculates payouts with code instead of guessing them. A <em>value-first</em> lens I sharpened at NTU Singapore: problem fit and adoption over leaderboard accuracy.</p>
-
-      <dl class="facts">
-        <div><dt>Now</dt><dd>Data Scientist Intern · Pivot Path</dd></div>
-        <div><dt>Studying</dt><dd>PGP, AI &amp; Data Science · Jio Institute</dd></div>
-        <div><dt>Speaks</dt><dd>English · Hindi · Konkani · Marathi</dd></div>
-        <div><dt>Looking for</dt><dd>AI, Data Science &amp; ML engineering roles</dd></div>
-      </dl>
+    <div class="hero-actions reveal-up">
+      <a href="#work" class="btn btn-solid magnetic" data-cursor="Go">See my work <span aria-hidden="true">↘</span></a>
+      <a href="#contact" class="btn btn-line magnetic" data-cursor="Hi">Your move</a>
     </div>
   </div>
 
-  <div class="beyond">
-    <article class="beyond-card reveal">
-      <p class="beyond-icon" aria-hidden="true">♚</p>
-      <h3>Over the board</h3>
-      <ul class="medal-list">
-        <li><span class="medal gold"></span><div><b>Regional Gold &amp; Silver</b><small>Chess · Aug 2014</small></div></li>
-        <li><span class="medal gold"></span><div><b>Cluster Level Gold</b><small>Chess · Nov 2013</small></div></li>
-        <li><span class="medal ink"></span><div><b>National Level Participant</b><small>Chess · Oct 2014</small></div></li>
-      </ul>
-    </article>
-    <article class="beyond-card reveal">
-      <p class="beyond-icon" aria-hidden="true">♜</p>
-      <h3>Leadership</h3>
-      <ul class="plain-list">
-        <li><b>Student Grievances Redressal Committee</b><small>Jio Institute · Jul 2026 – Present</small>Supporting fair, timely resolution of student concerns and a safe, inclusive campus.</li>
-        <li><b>Student Services — Core Committee</b><small>Jio Institute · Apr 2026 – Present</small>Planning student service initiatives, coordinating activities and owning the minutes.</li>
-      </ul>
-    </article>
-    <article class="beyond-card reveal">
-      <p class="beyond-icon" aria-hidden="true">♝</p>
-      <h3>Giving back</h3>
-      <ul class="plain-list">
-        <li><b>Serendipity Arts Festival</b><small>Volunteer Staff · Dec 2025</small>Promoted traditional crafts with the WEFT Foundation and ran games for visitors.</li>
-        <li><b>National Service Scheme</b><small>NSS Volunteer · 2022 – 2025</small>Blood donation drives, beach clean-ups and tree plantations.</li>
-      </ul>
-    </article>
+  <div class="hero-bar reveal-up">
+    <div class="hb-left mono"><span class="scroll-line" aria-hidden="true"></span>Scroll</div>
+    <div class="hb-mid mono">
+      <button type="button" class="hb-toggle" id="sceneToggle" aria-label="Pause the game">❚❚</button>
+      <span class="hb-game">Opera Game · Paris 1858</span>
+      <span class="hb-move" id="heroMove">—</span>
+    </div>
+    <div class="hb-right mono">Hover the board · click for a shockwave</div>
   </div>
 </section>
 
-<!-- ============ EXPERIENCE ============ -->
-<section class="section" id="experience" aria-labelledby="h-exp">
-  <header class="sec-head reveal">
-    <p class="sec-num"><span>6</span> Experience</p>
-    <h2 id="h-exp" class="sec-title">The scoresheet.<br><em>Moves that mattered.</em></h2>
-  </header>
+<!-- ================= MANIFESTO ================= -->
+<section class="manifesto" id="manifesto" data-name="Manifesto">
+  <p class="eyebrow mono"><span>( 00 )</span> The position</p>
+  <p class="manifesto-text" id="manifestoText">
+    I learned strategy on a <em>sixty-four square board</em> — regional gold before I wrote my first line of Python.
+    Now I build AI that <em>reads the position before it moves</em>: voice agents that answer farmers in Punjabi,
+    retrieval systems that never confuse a cat with a dog, and vision models that count a crowd in real time.
+    Less leaderboard. <em>More real world.</em>
+  </p>
+  <div class="stats">
+    <div class="stat"><b data-to="0.7" data-dec="1" data-suffix="s">0.7s</b><span>first-audio latency on a live voice agent</span></div>
+    <div class="stat"><b data-to="87" data-suffix="%">87%</b><span>retrieval Hit@5, up from 69%</span></div>
+    <div class="stat"><b data-to="1" data-suffix="%">1%</b><span>species mix-ups, down from 23%</span></div>
+    <div class="stat"><b data-to="10" data-suffix="+">10+</b><span>Indian languages spoken by my agents</span></div>
+  </div>
+</section>
 
-  <div class="scoresheet">
-    <div class="ss-head mono" aria-hidden="true"><span>No.</span><span>Position</span><span>Annotation</span></div>
+<!-- ================= WORK (horizontal) ================= -->
+<section class="work" id="work" data-name="Work" aria-label="Selected work">
+  <div class="work-sticky">
+    <div class="work-track" id="workTrack">
 
-    <article class="ss-row reveal">
-      <div class="ss-no"><span class="mono">02.</span><span class="ss-tag">!!</span></div>
-      <div class="ss-role">
-        <h3>Data Scientist Intern</h3>
-        <p class="ss-co">Pivot Path</p>
-        <p class="mono small muted">Oct 2026 – Dec 2026</p>
+      <div class="work-intro">
+        <p class="eyebrow mono"><span>( 01 )</span> Selected work</p>
+        <h2 class="work-title">The<br><em>middle</em><br>game</h2>
+        <p class="work-hint mono">Four builds, shipped and measured <span class="arrow-run" aria-hidden="true">→</span></p>
       </div>
-      <div class="ss-body">
+
+      <!-- Covered -->
+      <article class="panel" style="--pa:#ff5b2e;--pb:#ffb35c">
+        <div class="panel-glow" aria-hidden="true"></div>
+        <div class="panel-info">
+          <div class="panel-top mono"><span>01 / 04</span><span>Voice AI · RAG</span><span>Aug – Sep 2026</span></div>
+          <h3 class="panel-title">Covered</h3>
+          <p class="panel-tag">Talk to your insurance policy — <em>in your own language.</em></p>
+          <p class="panel-desc">Upload a policy, ask out loud, and hear an answer grounded in the exact clause, with live PDF highlighting. Payouts are calculated by code, never guessed by a model.</p>
+          <ul class="panel-metrics">
+            <li><b>0.7s</b><span>to first audio</span></li>
+            <li><b>10+</b><span>Indian languages</span></li>
+            <li><b>7</b><span>mid-call LLM tools</span></li>
+          </ul>
+          <ul class="chips"><li>TypeScript</li><li>React</li><li>Vite</li><li>Gemini Live API</li><li>WebSockets</li><li>BM25</li><li>OCR</li><li>Vercel</li></ul>
+          <div class="panel-links">
+            <a class="btn btn-solid btn-sm magnetic" href="https://network-science-task.vercel.app" target="_blank" rel="noopener" data-cursor="Live">Live demo ↗</a>
+            <a class="btn btn-line btn-sm magnetic" href="https://github.com/sehscape/Covered---Live-Policy-Claims-Voice-Assistant" target="_blank" rel="noopener" data-cursor="Code">Source ↗</a>
+          </div>
+        </div>
+        <div class="panel-visual viz-call" aria-hidden="true">
+          <div class="viz-head mono"><span class="rec"></span>Live call · claim #A-2049 <span class="viz-time" data-clock>00:00</span></div>
+          <div class="orb">
+            <div class="orb-bars" data-bars="48"></div>
+            <div class="orb-core"><b>0.7s</b><span class="mono">first audio</span></div>
+          </div>
+          <div class="bubble q">“Is my hospital stay covered?”</div>
+          <div class="bubble a">Yes — per <u>Clause 4.2(b)</u>, up to ₹42,500.</div>
+        </div>
+      </article>
+
+      <!-- Furwise -->
+      <article class="panel" style="--pa:#2fe0b0;--pb:#7af0ff">
+        <div class="panel-glow" aria-hidden="true"></div>
+        <div class="panel-info">
+          <div class="panel-top mono"><span>02 / 04</span><span>RAG · Evaluation</span><span>Aug – Dec 2026</span></div>
+          <h3 class="panel-title">Furwise</h3>
+          <p class="panel-tag">A dose safe for a dog can be <em>lethal for a cat.</em></p>
+          <p class="panel-desc">A safety-critical, species-aware RAG assistant over 3,012 chunks of FDA DailyMed and ASPCA toxicity data — hybrid retrieval, BGE reranking and a citation verifier, evaluated in CI.</p>
+          <ul class="panel-metrics">
+            <li><b>87%</b><span>Hit@5 (was 69%)</span></li>
+            <li><b>1%</b><span>species mix-ups (was 23%)</span></li>
+            <li><b>0.95</b><span>RAGAS faithfulness</span></li>
+          </ul>
+          <ul class="chips"><li>Python</li><li>LlamaIndex</li><li>ChromaDB</li><li>BM25 + dense (RRF)</li><li>BGE Reranker</li><li>Groq</li><li>RAGAS</li><li>FastAPI</li><li>Docker</li></ul>
+          <div class="panel-links">
+            <a class="btn btn-line btn-sm magnetic" href="https://github.com/sehscape/Furwise" target="_blank" rel="noopener" data-cursor="Code">Source ↗</a>
+          </div>
+        </div>
+        <div class="panel-visual viz-eval" aria-hidden="true">
+          <div class="viz-head mono">eval · 104 gold questions</div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 120"><circle class="g-bg" cx="60" cy="60" r="52"/><circle class="g-fg" cx="60" cy="60" r="52" style="--p:.95"/></svg>
+            <div class="gauge-c"><b>0.95</b><span class="mono">faithfulness</span></div>
+          </div>
+          <div class="bars">
+            <p class="mono">Hit@5</p>
+            <div class="bar"><span class="b-old" style="--v:69">69%</span></div>
+            <div class="bar"><span class="b-new" style="--v:87">87%</span></div>
+            <p class="mono">Species mix-ups</p>
+            <div class="bar"><span class="b-old" style="--v:23">23%</span></div>
+            <div class="bar"><span class="b-new" style="--v:1">1%</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Agri -->
+      <article class="panel" style="--pa:#b6f03c;--pb:#ffd84a">
+        <div class="panel-glow" aria-hidden="true"></div>
+        <div class="panel-info">
+          <div class="panel-top mono"><span>03 / 04</span><span>Agentic AI · Voice</span><span>Jul – Sep 2026</span></div>
+          <h3 class="panel-title">Agri AI Agent</h3>
+          <p class="panel-tag">Ask about a crop the way you'd <em>ask a neighbour.</em></p>
+          <p class="panel-desc">A multilingual voice agent for farmers, built as an Aigenthix live project: a LangChain ReAct agent with FAISS-based RAG and tool calling for crop, scheme and live GPS-weather advice.</p>
+          <ul class="panel-metrics">
+            <li><b>4</b><span>languages, voice in &amp; out</span></li>
+            <li><b>18</b><span>crops covered</span></li>
+            <li><b>10</b><span>government schemes</span></li>
+          </ul>
+          <ul class="chips"><li>Python</li><li>LangChain</li><li>Groq</li><li>Whisper</li><li>FAISS</li><li>NLLB-200</li><li>FastAPI</li><li>Gradio</li><li>Render</li></ul>
+          <div class="panel-links">
+            <a class="btn btn-solid btn-sm magnetic" href="https://multilingual-agri-ai-agent.onrender.com/" target="_blank" rel="noopener" data-cursor="Live">Live demo ↗</a>
+            <a class="btn btn-line btn-sm magnetic" href="https://github.com/sehscape/Multilingual-Agri-AI-Agent" target="_blank" rel="noopener" data-cursor="Code">Source ↗</a>
+          </div>
+        </div>
+        <div class="panel-visual viz-lang" aria-hidden="true">
+          <div class="viz-head mono">language detected · <span id="langName">Hindi</span></div>
+          <div class="hello" id="hello">नमस्ते</div>
+          <div class="mini-wave" data-bars="64"></div>
+          <div class="agent-steps mono">
+            <span>speech → text</span><span>ReAct agent</span><span>FAISS search</span><span>weather tool</span><span>text → speech</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Crowd -->
+      <article class="panel" style="--pa:#7b8cff;--pb:#d38bff">
+        <div class="panel-glow" aria-hidden="true"></div>
+        <div class="panel-info">
+          <div class="panel-top mono"><span>04 / 04</span><span>Computer Vision</span><span>Apr 2024 – May 2025</span></div>
+          <h3 class="panel-title">Crowd Vision</h3>
+          <p class="panel-tag">Count the crowd <em>before it becomes a crush.</em></p>
+          <p class="panel-desc">Real-time person detection and crowd counting with YOLOv8 and OpenCV — live monitoring, crowd-risk alerts, dashboards and session logs. The research behind it became my IEEE paper.</p>
+          <ul class="panel-metrics">
+            <li><b>77.3%</b><span>precision</span></li>
+            <li><b>70.3%</b><span>mAP</span></li>
+            <li><b>69.0%</b><span>F1-score</span></li>
+          </ul>
+          <ul class="chips"><li>Python</li><li>YOLOv8</li><li>OpenCV</li><li>Ultralytics</li><li>Deep Learning</li><li>Web App</li></ul>
+          <div class="panel-links">
+            <a class="btn btn-line btn-sm magnetic" href="#research" data-cursor="Read">Read the research ↓</a>
+          </div>
+        </div>
+        <div class="panel-visual viz-cv" aria-hidden="true">
+          <div class="viz-head mono"><span class="rec"></span>cam-03 · gate B <span class="risk" id="cvRisk">low</span></div>
+          <div class="cv-field" id="cvField"></div>
+          <div class="cv-foot mono"><span>persons</span><b id="cvCount">0</b><span>YOLOv8 · conf ≥ 0.6</span></div>
+        </div>
+      </article>
+
+      <div class="work-outro">
+        <p class="mono">More on GitHub</p>
+        <a class="outro-link magnetic" href="https://github.com/sehscape?tab=repositories" target="_blank" rel="noopener" data-cursor="Open">All repositories ↗</a>
+      </div>
+    </div>
+    <div class="work-progress" aria-hidden="true"><span id="workBar"></span></div>
+  </div>
+</section>
+
+<!-- ================= MORE ================= -->
+<section class="more section" aria-labelledby="more-title">
+  <h2 class="more-title" id="more-title">Side quests</h2>
+  <div class="more-grid">
+    <a class="side tilt" href="https://github.com/sehscape/BistroVoice" target="_blank" rel="noopener" data-cursor="Open">
+      <span class="side-glyph" aria-hidden="true">♞</span>
+      <b>BistroVoice</b>
+      <p>Real-time voice agent that books tables and answers menu &amp; allergen questions — with guardrails that never guess.</p>
+      <span class="mono">Voice AI · Tool calling</span>
+    </a>
+    <a class="side tilt" href="https://github.com/sehscape/LinkLogic---NYT-Connections" target="_blank" rel="noopener" data-cursor="Open">
+      <span class="side-glyph" aria-hidden="true">♜</span>
+      <b>LinkLogic</b>
+      <p>A Connections-style word puzzle on PostgreSQL: 1,210 puzzles and a hint engine written entirely in SQL.</p>
+      <span class="mono">PostgreSQL · FastAPI · Neon</span>
+    </a>
+    <a class="side tilt" href="https://github.com/sehscape/FSFM-Deepfake-Detection" target="_blank" rel="noopener" data-cursor="Open">
+      <span class="side-glyph" aria-hidden="true">♝</span>
+      <b>Deepfake Detection</b>
+      <p>Real vs. fake image classification with the FSFM model — evaluation and visual analysis included.</p>
+      <span class="mono">Deep learning · Jupyter</span>
+    </a>
+    <a class="side tilt" href="https://github.com/sehscape/ContextLens-Text-Analysis-Platform" target="_blank" rel="noopener" data-cursor="Open">
+      <span class="side-glyph" aria-hidden="true">♛</span>
+      <b>ContextLens</b>
+      <p>An AI-powered smart text analyser built with Flask and classic machine learning.</p>
+      <span class="mono">Flask · NLP</span>
+    </a>
+  </div>
+</section>
+
+<!-- ================= EXPERIENCE ================= -->
+<section class="experience section" id="experience" data-name="Experience" aria-labelledby="xp-title">
+  <div class="sec-head">
+    <p class="eyebrow mono"><span>( 02 )</span> Experience</p>
+    <h2 class="sec-title" id="xp-title">Moves that <em>mattered</em></h2>
+  </div>
+  <ol class="xp-list">
+    <li class="xp is-open">
+      <button class="xp-head" type="button" aria-expanded="true" data-cursor="Close">
+        <span class="xp-n mono">03</span>
+        <span class="xp-role">Data Scientist Intern</span>
+        <span class="xp-co">Pivot Path</span>
+        <span class="xp-date mono">Oct – Dec 2026</span>
+        <span class="xp-plus" aria-hidden="true"></span>
+      </button>
+      <div class="xp-body"><div class="xp-inner">
         <ul class="ticks">
-          <li>Ran automated data profiling &amp; schema discovery on pharma data and modelled a star schema on a <strong>Medallion Lakehouse</strong> (Silver → Gold).</li>
+          <li>Automated data profiling &amp; schema discovery on pharma data, then modelled a star schema on a <strong>Medallion Lakehouse</strong> (Silver → Gold).</li>
           <li>Engineered <strong>PySpark ETL pipelines</strong> unifying equipment and maintenance logs for utilisation and idle-time analytics.</li>
           <li>Built a <strong>Gradient Boosting predictive-maintenance model</strong> with leakage-free, time-based validation and explainable AI.</li>
           <li>Applied survival analysis, Poisson anomaly detection, NLP topic modelling and forecasting to maintenance logs.</li>
         </ul>
-        <ul class="tags"><li>Python</li><li>PySpark</li><li>SQL</li><li>Microsoft Fabric</li><li>Delta Lake</li><li>Scikit-learn</li><li>Pandas</li></ul>
-      </div>
-    </article>
-
-    <article class="ss-row reveal">
-      <div class="ss-no"><span class="mono">01.</span><span class="ss-tag">!</span></div>
-      <div class="ss-role">
-        <h3>Project Intern</h3>
-        <p class="ss-co">Persistent Systems Ltd.</p>
-        <p class="mono small muted">Jul 2024 – Aug 2024</p>
-      </div>
-      <div class="ss-body">
+        <ul class="chips"><li>Python</li><li>PySpark</li><li>SQL</li><li>Microsoft Fabric</li><li>Delta Lake</li><li>Scikit-learn</li><li>Pandas</li></ul>
+      </div></div>
+    </li>
+    <li class="xp">
+      <button class="xp-head" type="button" aria-expanded="false" data-cursor="Open">
+        <span class="xp-n mono">02</span>
+        <span class="xp-role">Live Industry Project</span>
+        <span class="xp-co">Aigenthix</span>
+        <span class="xp-date mono">Jul – Sep 2026</span>
+        <span class="xp-plus" aria-hidden="true"></span>
+      </button>
+      <div class="xp-body"><div class="xp-inner">
+        <ul class="ticks">
+          <li>Built a <strong>multilingual voice AI agent</strong> for farmers in Hindi, Punjabi, Marathi &amp; English across 18 crops and 10 schemes.</li>
+          <li>Engineered a LangChain <strong>ReAct agent</strong> with FAISS-based RAG and tool calling for crop, scheme and live weather advisory.</li>
+          <li>Shipped context-aware follow-ups, multilingual TTS and GPS weather lookup, deployed on Render.</li>
+        </ul>
+        <ul class="chips"><li>LangChain</li><li>Groq</li><li>Whisper</li><li>FAISS</li><li>NLLB-200</li><li>FastAPI</li></ul>
+      </div></div>
+    </li>
+    <li class="xp">
+      <button class="xp-head" type="button" aria-expanded="false" data-cursor="Open">
+        <span class="xp-n mono">01</span>
+        <span class="xp-role">Project Intern</span>
+        <span class="xp-co">Persistent Systems</span>
+        <span class="xp-date mono">Jul – Aug 2024</span>
+        <span class="xp-plus" aria-hidden="true"></span>
+      </button>
+      <div class="xp-body"><div class="xp-inner">
         <ul class="ticks">
           <li>Engineered a responsive <strong>React.js UI</strong> for the Jenkins Summary Report, visualising CI/CD build results for engineering teams.</li>
           <li>Worked with cross-functional teams to integrate the UI seamlessly into the existing application.</li>
           <li>Sharpened front-end craft and communication through hands-on collaboration with engineers.</li>
         </ul>
-        <ul class="tags"><li>React.js</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Jenkins</li><li>CI/CD</li></ul>
-      </div>
-    </article>
-  </div>
+        <ul class="chips"><li>React.js</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Jenkins</li><li>CI/CD</li></ul>
+      </div></div>
+    </li>
+  </ol>
 </section>
 
-<!-- ============ PROJECTS ============ -->
-<section class="section" id="projects" aria-labelledby="h-proj">
-  <header class="sec-head reveal">
-    <p class="sec-num"><span>5</span> Projects</p>
-    <h2 id="h-proj" class="sec-title">The middlegame.<br><em>Where the ideas get tested.</em></h2>
-  </header>
-
-  <div class="filters reveal" role="group" aria-label="Filter projects">
-    <button class="chip is-on" data-filter="all" type="button">All</button>
-    <button class="chip" data-filter="voice" type="button">Voice AI</button>
-    <button class="chip" data-filter="rag" type="button">RAG &amp; LLMs</button>
-    <button class="chip" data-filter="cv" type="button">Computer Vision</button>
-  </div>
-
-  <div class="projects">
-
-    <!-- Covered -->
-    <article class="project reveal" data-tags="voice rag">
-      <div class="p-text">
-        <p class="p-meta mono"><span>5.1</span> Aug – Sep 2026</p>
-        <h3 class="p-title">Covered</h3>
-        <p class="p-sub">Live policy &amp; claims voice assistant</p>
-        <p class="p-pitch">Talk to your insurance policy in your own language. Upload the PDF, ask out loud, and hear an answer grounded in the exact clause — with payouts calculated by code, not guessed by a model.</p>
-        <ul class="ticks">
-          <li>Real-time multilingual voice in 10+ Indian languages with <strong>~0.7s to first audio</strong>.</li>
-          <li><strong>BM25 clause search</strong> across 50+ page policies, with clause-level citations and live PDF highlighting.</li>
-          <li>7 mid-call LLM tools, a deterministic payout calculator, prompt-injection guardrails and secure tokens.</li>
-        </ul>
-        <ul class="tags"><li>TypeScript</li><li>React</li><li>Vite</li><li>Gemini Live API</li><li>WebSockets</li><li>BM25</li><li>OCR</li><li>Vercel</li></ul>
-        <div class="p-links">
-          <a class="btn btn-small" href="https://network-science-task.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
-          <a class="btn btn-small btn-ghost" href="https://github.com/sehscape/Covered---Live-Policy-Claims-Voice-Assistant" target="_blank" rel="noopener">Code ↗</a>
-        </div>
-      </div>
-      <div class="p-viz viz-voice" aria-hidden="true">
-        <div class="viz-top mono"><span class="rec"></span> live call · claim #A-2049</div>
-        <div class="wave"></div>
-        <div class="viz-bubble">“Is my hospital stay covered?”</div>
-        <div class="viz-bubble right">Yes — <u>Clause 4.2(b)</u>. Payout: ₹42,500</div>
-        <div class="viz-bottom mono"><span>first audio</span><b>0.7s</b></div>
-      </div>
-    </article>
-
-    <!-- Furwise -->
-    <article class="project reveal flip" data-tags="rag">
-      <div class="p-text">
-        <p class="p-meta mono"><span>5.2</span> Aug – Dec 2026</p>
-        <h3 class="p-title">Furwise</h3>
-        <p class="p-sub">Species-aware RAG for pet medication safety</p>
-        <p class="p-pitch">A dose that's safe for a dog can be lethal for a cat. Furwise is a safety-critical assistant over FDA DailyMed and ASPCA toxicity data that knows the difference — and shows its sources.</p>
-        <ul class="ticks">
-          <li>Indexed <strong>3,012 chunks</strong> of FDA DailyMed and ASPCA toxicity data.</li>
-          <li>Hybrid retrieval (BM25 + dense, RRF) with BGE reranking and a citation verifier — <strong>Hit@5 69% → 87%</strong>.</li>
-          <li>Cut species mix-ups <strong>from 23% to 1%</strong>; scored 0.95 RAGAS faithfulness on 104 gold questions, run in CI.</li>
-        </ul>
-        <ul class="tags"><li>Python</li><li>LlamaIndex</li><li>ChromaDB</li><li>BM25</li><li>BGE Reranker</li><li>Groq</li><li>RAGAS</li><li>FastAPI</li><li>Streamlit</li><li>Docker</li></ul>
-        <div class="p-links">
-          <a class="btn btn-small btn-ghost" href="https://github.com/sehscape/Furwise" target="_blank" rel="noopener">Code ↗</a>
-        </div>
-      </div>
-      <div class="p-viz viz-bars" aria-hidden="true">
-        <div class="viz-top mono">eval · 104 gold questions</div>
-        <div class="bar-group">
-          <p class="mono small">Hit@5</p>
-          <div class="bar"><span class="before" style="--v:69">69%</span></div>
-          <div class="bar"><span class="after" style="--v:87">87%</span></div>
-        </div>
-        <div class="bar-group">
-          <p class="mono small">Species mix-ups</p>
-          <div class="bar"><span class="before" style="--v:23">23%</span></div>
-          <div class="bar"><span class="after good" style="--v:1">1%</span></div>
-        </div>
-        <div class="viz-bottom mono"><span>RAGAS faithfulness</span><b>0.95</b></div>
-      </div>
-    </article>
-
-    <!-- Agri -->
-    <article class="project reveal" data-tags="voice rag">
-      <div class="p-text">
-        <p class="p-meta mono"><span>5.3</span> Jul – Sep 2026 · Aigenthix live project</p>
-        <h3 class="p-title">Agri AI Agent</h3>
-        <p class="p-sub">Multilingual voice assistant for farmers</p>
-        <p class="p-pitch">A farmer should be able to ask about a crop, a government scheme or tomorrow's rain the way they'd ask a neighbour — out loud, in their own language.</p>
-        <ul class="ticks">
-          <li>Voice agent in <strong>Hindi, Punjabi, Marathi &amp; English</strong> covering 18 crops and 10 schemes.</li>
-          <li>LangChain <strong>ReAct agent</strong> with FAISS-based RAG and tool calling for crop, scheme and live weather advice.</li>
-          <li>Context-aware follow-ups, multilingual TTS, GPS weather lookup, deployed on Render.</li>
-        </ul>
-        <ul class="tags"><li>Python</li><li>LangChain</li><li>Groq</li><li>Whisper</li><li>FAISS</li><li>NLLB-200</li><li>FastAPI</li><li>Gradio</li><li>Render</li></ul>
-        <div class="p-links">
-          <a class="btn btn-small" href="https://multilingual-agri-ai-agent.onrender.com/" target="_blank" rel="noopener">Live demo ↗</a>
-          <a class="btn btn-small btn-ghost" href="https://github.com/sehscape/Multilingual-Agri-AI-Agent" target="_blank" rel="noopener">Code ↗</a>
-        </div>
-      </div>
-      <div class="p-viz viz-agri" aria-hidden="true">
-        <div class="viz-top mono">language detected</div>
-        <div class="hello" id="hello">नमस्ते</div>
-        <div class="hello-lang mono" id="helloLang">Hindi</div>
-        <div class="agri-stats">
-          <div><b>18</b><span class="mono">crops</span></div>
-          <div><b>10</b><span class="mono">schemes</span></div>
-          <div><b>4</b><span class="mono">languages</span></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Crowd -->
-    <article class="project reveal flip" data-tags="cv">
-      <div class="p-text">
-        <p class="p-meta mono"><span>5.4</span> Apr 2024 – May 2025</p>
-        <h3 class="p-title">Crowd Vision</h3>
-        <p class="p-sub">Person detection &amp; crowd counting for surveillance</p>
-        <p class="p-pitch">A real-time computer-vision platform that counts people, flags crowd risk and keeps an auditable log — the project that became my IEEE paper.</p>
-        <ul class="ticks">
-          <li>Real-time person detection and crowd counting with <strong>YOLOv8 + OpenCV</strong>.</li>
-          <li>Live monitoring, crowd-risk detection, dashboards, session logs and alerts.</li>
-          <li><strong>77.3% precision</strong>, 60.8% recall, 69.0% F1 and <strong>70.3% mAP</strong>.</li>
-        </ul>
-        <ul class="tags"><li>Python</li><li>YOLOv8</li><li>OpenCV</li><li>Ultralytics</li><li>Deep Learning</li><li>Web App</li></ul>
-        <div class="p-links">
-          <a class="btn btn-small btn-ghost" href="#research">Read the paper ↓</a>
-        </div>
-      </div>
-      <div class="p-viz viz-cv" aria-hidden="true">
-        <div class="viz-top mono"><span class="rec"></span> cam-03 · gate B</div>
-        <div class="cv-field" id="cvField"></div>
-        <div class="viz-bottom mono"><span>persons</span><b id="cvCount">0</b><span class="risk" id="cvRisk">low</span></div>
-      </div>
-    </article>
-  </div>
-
-  <div class="more reveal">
-    <h3 class="more-title">More on the board <a class="mono small" href="https://github.com/sehscape?tab=repositories" target="_blank" rel="noopener">all repositories ↗</a></h3>
-    <div class="more-grid">
-      <a class="mini" data-tags="voice" href="https://github.com/sehscape/BistroVoice" target="_blank" rel="noopener">
-        <span class="mini-piece" aria-hidden="true">♞</span>
-        <b>BistroVoice</b>
-        <p>Real-time voice agent that books tables and answers menu &amp; allergen questions — with guardrails that never guess.</p>
-        <span class="mono small">Python · STT/TTS · Tool calling</span>
-      </a>
-      <a class="mini" data-tags="rag" href="https://github.com/sehscape/LinkLogic---NYT-Connections" target="_blank" rel="noopener">
-        <span class="mini-piece" aria-hidden="true">♜</span>
-        <b>LinkLogic</b>
-        <p>A Connections-style word puzzle on PostgreSQL: 1,210 puzzles and a hint engine written entirely in SQL.</p>
-        <span class="mono small">PostgreSQL · FastAPI · Render + Neon</span>
-      </a>
-      <a class="mini" data-tags="cv" href="https://github.com/sehscape/FSFM-Deepfake-Detection" target="_blank" rel="noopener">
-        <span class="mini-piece" aria-hidden="true">♝</span>
-        <b>Deepfake Detection</b>
-        <p>Real vs. fake image classification with the FSFM model — evaluation and visual analysis included.</p>
-        <span class="mono small">PyTorch · Jupyter</span>
-      </a>
-      <a class="mini" data-tags="rag" href="https://github.com/sehscape/ContextLens-Text-Analysis-Platform" target="_blank" rel="noopener">
-        <span class="mini-piece" aria-hidden="true">♟&#xFE0E;</span>
-        <b>ContextLens</b>
-        <p>An AI-powered smart text analyser built with Flask and classic machine learning.</p>
-        <span class="mono small">Flask · ML · NLP</span>
-      </a>
+<!-- ================= RESEARCH ================= -->
+<section class="research section" id="research" data-name="Research" aria-labelledby="res-title">
+  <div class="research-grid">
+    <div class="research-left">
+      <p class="eyebrow mono"><span>( 03 )</span> Research</p>
+      <p class="research-big" aria-hidden="true">IEEE</p>
+      <p class="mono research-date">Conference paper · published Jul 29, 2025</p>
     </div>
-  </div>
-</section>
-
-<!-- ============ RESEARCH ============ -->
-<section class="section" id="research" aria-labelledby="h-res">
-  <header class="sec-head reveal">
-    <p class="sec-num"><span>4</span> Research</p>
-    <h2 id="h-res" class="sec-title">Published.<br><em>Peer-reviewed by IEEE.</em></h2>
-  </header>
-
-  <article class="paper reveal">
-    <div class="paper-side mono">
-      <span class="paper-badge">IEEE</span>
-      <span>Conference paper</span>
-      <span>Published · Jul 29, 2025</span>
-    </div>
-    <div class="paper-main">
-      <h3 class="paper-title">Evaluating YOLOv8 and YOLOv11 for Real-Time Person Detection in Crowded Environments</h3>
-      <p>A head-to-head comparison of two generations of YOLO for detecting people in dense, occluded scenes — where surveillance systems actually fail. YOLOv8 delivered the strongest accuracy–performance trade-off for real-time deployment.</p>
-      <div class="paper-metrics">
-        <div><b data-count="0.703" data-dec="3">0.703</b><span class="mono">mAP · YOLOv8</span></div>
-        <div><b data-count="0.773" data-dec="3">0.773</b><span class="mono">precision · YOLOv8</span></div>
-        <div><b>v8 <span class="vs">vs</span> v11</b><span class="mono">architectures compared</span></div>
+    <article class="paper tilt" data-cursor="IEEE">
+      <div class="paper-shine" aria-hidden="true"></div>
+      <p class="paper-kicker mono">Published · IEEE</p>
+      <h2 class="paper-title" id="res-title">Evaluating YOLOv8 and YOLOv11 for Real-Time Person Detection in Crowded Environments</h2>
+      <p class="paper-abs">A head-to-head study of two YOLO generations on dense, occluded scenes — exactly where surveillance systems fail. YOLOv8 delivered the strongest accuracy–performance trade-off for real-time deployment.</p>
+      <div class="rings">
+        <div class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="r-fg" cx="40" cy="40" r="34" style="--p:.703"/></svg><b>0.703</b><span class="mono">mAP</span></div>
+        <div class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="r-fg" cx="40" cy="40" r="34" style="--p:.773"/></svg><b>0.773</b><span class="mono">precision</span></div>
+        <div class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="r-fg" cx="40" cy="40" r="34" style="--p:.69"/></svg><b>0.690</b><span class="mono">F1</span></div>
+        <div class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="r-fg" cx="40" cy="40" r="34" style="--p:.608"/></svg><b>0.608</b><span class="mono">recall</span></div>
       </div>
-    </div>
-  </article>
+      <p class="paper-note mono">YOLOv8 results on crowded-scene person detection</p>
+    </article>
+  </div>
 </section>
 
-<!-- ============ SKILLS ============ -->
-<section class="section" id="skills" aria-labelledby="h-skills">
-  <header class="sec-head reveal">
-    <p class="sec-num"><span>3</span> Skills</p>
-    <h2 id="h-skills" class="sec-title">Sixty-four squares.<br><em>Pick a piece to see its reach.</em></h2>
-  </header>
+<!-- ================= SKILLS GRAPH ================= -->
+<section class="skills section" id="skills" data-name="Skills" aria-labelledby="sk-title">
+  <div class="sec-head split">
+    <div>
+      <p class="eyebrow mono"><span>( 04 )</span> Skills</p>
+      <h2 class="sec-title" id="sk-title">A knowledge <em>graph</em> of me</h2>
+    </div>
+    <p class="sec-note">Every project is wired to the tools it was built with. Hover a node to trace its connections; drag nodes to rearrange the board.</p>
+  </div>
+  <div class="legend" id="legend" role="group" aria-label="Highlight a skill group">
+    <button type="button" data-g="genai" style="--c:#ff5b2e">GenAI &amp; Agents</button>
+    <button type="button" data-g="ml" style="--c:#7b8cff">ML &amp; Vision</button>
+    <button type="button" data-g="data" style="--c:#2fe0b0">Data Engineering</button>
+    <button type="button" data-g="build" style="--c:#ffc145">Build &amp; Ship</button>
+    <button type="button" data-g="lang" style="--c:#e9e2d4">Languages</button>
+  </div>
+  <div class="graph-wrap">
+    <canvas id="graph" aria-label="Interactive graph connecting projects to the skills used in them" role="img"></canvas>
+    <div class="graph-tip mono" id="graphTip"></div>
+  </div>
+  <p class="sr-only">Skills: Python, SQL, C++, JavaScript, TypeScript; RAG, Agentic AI, LangChain, LlamaIndex, FAISS, ChromaDB, BM25, BGE Reranker, Groq, Gemini Live API, Whisper, NLLB-200, RAGAS; Scikit-learn, Pandas, Gradient Boosting, Explainable AI, survival analysis, anomaly detection, topic modelling, forecasting, YOLOv8, OpenCV, deep learning; PySpark, Microsoft Fabric, Delta Lake, PostgreSQL, Tableau; FastAPI, React, Streamlit, Gradio, Docker, WebSockets, Render, Vercel, Jenkins CI/CD.</p>
+</section>
 
-  <div class="skill-pieces reveal" role="group" aria-label="Highlight a skill group">
-    <button class="piece-chip is-on" data-group="all" type="button"><span aria-hidden="true">♚</span>Everything</button>
-    <button class="piece-chip" data-group="genai" type="button"><span aria-hidden="true">♛</span>GenAI &amp; Agents</button>
-    <button class="piece-chip" data-group="ml" type="button"><span aria-hidden="true">♝</span>ML &amp; Vision</button>
-    <button class="piece-chip" data-group="data" type="button"><span aria-hidden="true">♜</span>Data Engineering</button>
-    <button class="piece-chip" data-group="build" type="button"><span aria-hidden="true">♞</span>Build &amp; Ship</button>
-    <button class="piece-chip" data-group="lang" type="button"><span aria-hidden="true">♟&#xFE0E;</span>Languages</button>
+<!-- ================= JOURNEY (bento) ================= -->
+<section class="journey section" id="journey" data-name="Journey" aria-labelledby="jr-title">
+  <div class="sec-head">
+    <p class="eyebrow mono"><span>( 05 )</span> Journey</p>
+    <h2 class="sec-title" id="jr-title">The person <em>behind the pieces</em></h2>
   </div>
 
-  <div class="skill-board reveal" id="skillBoard" aria-label="Skills"></div>
-  <p class="mono small muted skill-note">Studied: Generative AI · Machine Learning · DSA · Artificial Intelligence · Data Visualization · DBMS · Probability &amp; Statistics · Web Technologies</p>
-</section>
+  <div class="bento">
+    <article class="tile t-about glow">
+      <div class="about-photo"><img src="assets/sehal.png" alt="Portrait of Sehal Chodankar" width="200" height="200" loading="lazy"></div>
+      <div>
+        <h3>Hi, I'm Sehal.</h3>
+        <p>An AI &amp; Data Science postgraduate from Goa who thinks in moves. Before choosing a model, I want to know who will use it, what failure costs, and how we'll know it worked.</p>
+        <dl class="facts">
+          <div><dt class="mono">Now</dt><dd>Data Scientist Intern · Pivot Path</dd></div>
+          <div><dt class="mono">Seeking</dt><dd>AI, Data Science &amp; ML engineering roles</dd></div>
+        </dl>
+      </div>
+    </article>
 
-<!-- ============ EDUCATION ============ -->
-<section class="section" id="education" aria-labelledby="h-edu">
-  <header class="sec-head reveal">
-    <p class="sec-num"><span>2</span> Education</p>
-    <h2 id="h-edu" class="sec-title">The opening theory.<br><em>Studied, then played.</em></h2>
-  </header>
+    <article class="tile t-jio glow">
+      <p class="tile-k mono">Postgraduate · 2027</p>
+      <h3>PGP, AI &amp; Data Science</h3>
+      <p class="tile-big">Jio Institute</p>
+      <span class="tag-live mono">in progress</span>
+    </article>
 
-  <div class="edu-grid">
-    <ol class="edu-list">
-      <li class="edu reveal is-now">
-        <span class="edu-year mono">2027</span>
-        <div>
-          <h3>PGP, AI &amp; Data Science</h3>
-          <p>Jio Institute · 1-year postgraduate programme</p>
-        </div>
-        <span class="edu-score mono">in progress</span>
-      </li>
-      <li class="edu reveal">
-        <span class="edu-year mono">2026</span>
-        <div>
-          <h3>Study Abroad — NTU Singapore</h3>
-          <p>Business problem framing, ML model selection, AI governance &amp; process redesign; industry visits across enterprise AI, cloud, cybersecurity, smart manufacturing and digital banking.</p>
-        </div>
-        <span class="edu-score mono">Aug – Sep</span>
-      </li>
-      <li class="edu reveal">
-        <span class="edu-year mono">2025</span>
-        <div>
-          <h3>B.E., Computer Engineering</h3>
-          <p>Agnel Institute of Technology and Design, Goa · Goa University</p>
-        </div>
-        <span class="edu-score mono">8.14 CGPA</span>
-      </li>
-      <li class="edu reveal">
-        <span class="edu-year mono">2021</span>
-        <div>
-          <h3>Class XII, Science</h3>
-          <p>Dempo Higher Secondary School of Science, Miramar · GBSHSE</p>
-        </div>
-        <span class="edu-score mono">71%</span>
-      </li>
-      <li class="edu reveal">
-        <span class="edu-year mono">2019</span>
-        <div>
-          <h3>Class X</h3>
-          <p>Kendriya Vidyalaya INS Mandovi, Verem · CBSE</p>
-        </div>
-        <span class="edu-score mono">88%</span>
-      </li>
-    </ol>
+    <article class="tile t-ntu glow">
+      <p class="tile-k mono">Study abroad · Aug – Sep 2026</p>
+      <h3>NTU Singapore</h3>
+      <p>ML model selection, AI governance &amp; process redesign — with industry visits across enterprise AI, cloud, cybersecurity and digital banking.</p>
+    </article>
 
-    <aside class="certs reveal" aria-labelledby="h-certs">
-      <h3 id="h-certs">Certifications</h3>
-      <ul>
-        <li><span class="cert-org mono">IBM</span><b>Excel Basics for Data Analysis</b><small class="mono">Aug 2025</small></li>
-        <li><span class="cert-org mono">IBM</span><b>Python for Data Science, AI &amp; Development</b><small class="mono">Aug 2025</small></li>
-        <li><span class="cert-org mono">IBM</span><b>Introduction to Data Analytics</b><small class="mono">Jul 2025</small></li>
-        <li><span class="cert-org mono">Meta</span><b>GenAI in Data Analytics</b><small class="mono">Jun 2025</small></li>
+    <article class="tile t-be glow">
+      <p class="tile-k mono">B.E. Computer Engineering · 2025</p>
+      <p class="tile-num">8.14</p>
+      <p>CGPA · Agnel Institute of Technology &amp; Design, Goa University</p>
+    </article>
+
+    <article class="tile t-chess glow">
+      <span class="chess-bg" aria-hidden="true">♚</span>
+      <p class="tile-k mono">Over the board</p>
+      <h3>Chess, competitively.</h3>
+      <ul class="medals">
+        <li><span class="medal"></span><b>Regional Gold &amp; Silver</b><small class="mono">Aug 2014</small></li>
+        <li><span class="medal"></span><b>Cluster Level Gold</b><small class="mono">Nov 2013</small></li>
+        <li><span class="medal silver"></span><b>National Level Participant</b><small class="mono">Oct 2014</small></li>
       </ul>
-    </aside>
+    </article>
+
+    <article class="tile t-certs glow">
+      <p class="tile-k mono">Certifications</p>
+      <ul class="cert-list">
+        <li><span class="mono">IBM</span>Excel Basics for Data Analysis<small class="mono">Aug 2025</small></li>
+        <li><span class="mono">IBM</span>Python for Data Science, AI &amp; Development<small class="mono">Aug 2025</small></li>
+        <li><span class="mono">IBM</span>Introduction to Data Analytics<small class="mono">Jul 2025</small></li>
+        <li><span class="mono">Meta</span>GenAI in Data Analytics<small class="mono">Jun 2025</small></li>
+      </ul>
+    </article>
+
+    <article class="tile t-lead glow">
+      <p class="tile-k mono">Leadership · Jio Institute</p>
+      <h3>Student Grievances Redressal Committee</h3>
+      <p class="mono small">Jul 2026 – Present</p>
+      <h3>Student Services Core Committee</h3>
+      <p class="mono small">Apr 2026 – Present</p>
+    </article>
+
+    <article class="tile t-school glow">
+      <p class="tile-k mono">School</p>
+      <div class="school-row"><b>71%</b><span>Class XII Science · Dempo HSS, Miramar · 2021</span></div>
+      <div class="school-row"><b>88%</b><span>Class X · Kendriya Vidyalaya INS Mandovi · 2019</span></div>
+    </article>
+
+    <article class="tile t-lang glow">
+      <p class="tile-k mono">Speaks</p>
+      <ul class="langs"><li>English</li><li>हिन्दी</li><li>कोंकणी</li><li>मराठी</li></ul>
+    </article>
+
+    <article class="tile t-vol glow">
+      <p class="tile-k mono">Giving back</p>
+      <h3>Serendipity Arts Festival</h3>
+      <p class="mono small">Volunteer staff · Dec 2025</p>
+      <h3>National Service Scheme</h3>
+      <p class="mono small">NSS volunteer · 2022 – 2025</p>
+    </article>
   </div>
 </section>
 
-<!-- ============ ENDGAME ============ -->
-<section class="section endgame" id="endgame" aria-labelledby="h-end">
-  <header class="sec-head reveal">
-    <p class="sec-num"><span>1</span> Endgame</p>
-    <h2 id="h-end" class="sec-title big">Your move.</h2>
-  </header>
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact" data-name="Contact" aria-labelledby="ct-title">
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Your move</span><i>✦</i><span class="o">Let's talk</span><i>✦</i><span>Your move</span><i>✦</i><span class="o">Let's talk</span><i>✦</i>
+      <span>Your move</span><i>✦</i><span class="o">Let's talk</span><i>✦</i><span>Your move</span><i>✦</i><span class="o">Let's talk</span><i>✦</i>
+    </div>
+  </div>
 
-  <div class="end-grid">
-    <div class="puzzle reveal">
+  <div class="contact-grid section">
+    <div class="contact-main">
+      <p class="eyebrow mono"><span>( 06 )</span> Contact</p>
+      <h2 class="contact-title" id="ct-title">Got a position <em>worth playing?</em></h2>
+      <p class="contact-copy">I'm looking for roles in AI, Data Science and ML engineering — especially where a model has to survive contact with real users.</p>
+      <div class="email-row">
+        <a class="email magnetic" href="mailto:sehalchodankar11@gmail.com" data-cursor="Write">sehalchodankar11<wbr>@gmail.com</a>
+        <button class="copy magnetic" id="copyEmail" type="button" data-cursor="Copy">Copy</button>
+      </div>
+      <div class="socials">
+        <a class="btn btn-line magnetic" href="https://www.linkedin.com/in/sehal-chodankar/" target="_blank" rel="noopener" data-cursor="Connect">LinkedIn ↗</a>
+        <a class="btn btn-line magnetic" href="https://github.com/sehscape" target="_blank" rel="noopener" data-cursor="Code">GitHub ↗</a>
+        <a class="btn btn-solid magnetic" href="assets/Sehal_Chodankar_Resume.pdf" target="_blank" rel="noopener" data-cursor="PDF">Résumé ↓</a>
+      </div>
+    </div>
+
+    <aside class="puzzle-card" aria-labelledby="pz-title">
       <div class="puzzle-head">
-        <p class="mono small"><span class="to-move"></span> White to play · mate in one</p>
-        <button class="link-btn mono small" id="hintBtn" type="button">hint</button>
+        <p class="mono" id="pz-title"><span class="wdot"></span>Bonus · white mates in one</p>
+        <button class="link-btn mono" id="hintBtn" type="button">hint</button>
       </div>
       <div id="puzzleBoard"></div>
       <p class="puzzle-msg" id="puzzleMsg" aria-live="polite">Click a white piece, then its destination.</p>
-    </div>
-
-    <div class="contact reveal">
-      <p class="contact-lead">I'm looking for roles in <strong>AI, Data Science and ML engineering</strong> — especially where a model has to survive contact with real users. If that sounds like your team, let's talk.</p>
-      <ul class="contact-links">
-        <li><a href="mailto:sehalchodankar11@gmail.com"><span class="cl-k mono">Email</span><span class="cl-v cl-email">sehalchodankar11<wbr>@gmail.com</span><span class="cl-a" aria-hidden="true">→</span></a></li>
-        <li><a href="https://www.linkedin.com/in/sehal-chodankar/" target="_blank" rel="noopener"><span class="cl-k mono">LinkedIn</span><span class="cl-v">in/sehal-chodankar</span><span class="cl-a" aria-hidden="true">↗</span></a></li>
-        <li><a href="https://github.com/sehscape" target="_blank" rel="noopener"><span class="cl-k mono">GitHub</span><span class="cl-v">github.com/sehscape</span><span class="cl-a" aria-hidden="true">↗</span></a></li>
-        <li><a href="assets/Sehal_Chodankar_Resume.pdf" target="_blank" rel="noopener"><span class="cl-k mono">Résumé</span><span class="cl-v">Download PDF</span><span class="cl-a" aria-hidden="true">↓</span></a></li>
-      </ul>
-    </div>
+    </aside>
   </div>
 </section>
 
 </main>
 
 <footer class="footer">
-  <p class="mono small">© <span id="year">2026</span> Sehal Chodankar · Designed &amp; built by hand</p>
-  <p class="mono small"><a href="#opening">Back to the opening ↑</a></p>
+  <span class="mono">© <span id="year">2026</span> Sehal Chodankar</span>
+  <span class="mono">India · <span id="clock">--:--</span> IST</span>
+  <a class="mono" href="#top" data-cursor="Top">Back to the opening ↑</a>
 </footer>
 
-<script src="js/chess.js"></script>
-<script src="js/main.js"></script>
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="js/chess.js?v=14" defer></script>
+<script src="js/graph.js?v=14" defer></script>
+<script src="js/main.js?v=14" defer></script>
+<script type="module" src="js/scene.js?v=14"></script>
 </body>
 </html>

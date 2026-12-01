@@ -1,259 +1,413 @@
 (function () {
   'use strict';
 
+  var root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var on = function (el, ev, fn, opt) { if (el) el.addEventListener(ev, fn, opt); };
 
-  /* ---------------- theme ---------------- */
-  var root = document.documentElement;
-  var mq = window.matchMedia('(prefers-color-scheme: dark)');
-  function isDark() {
-    var t = root.getAttribute('data-theme');
-    return t ? t === 'dark' : mq.matches;
+  /* ======================= smooth scroll ======================= */
+  var lenis = null;
+  if (window.Lenis && !reduced) {
+    lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 1 });
+    lenis.stop();
+    var lraf = function (t) { lenis.raf(t); requestAnimationFrame(lraf); };
+    requestAnimationFrame(lraf);
   }
-  function syncThemeColor() {
-    var m = $('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', isDark() ? '#0e0d0b' : '#f4f0e6');
+  function scrollToEl(target) {
+    if (!target) return;
+    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.6 });
+    else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   }
-  $('#themeBtn').addEventListener('click', function () {
-    var next = isDark() ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('sc-theme', next); } catch (e) {}
-    syncThemeColor();
-  });
-  syncThemeColor();
-
-  /* ---------------- top bar + mobile menu ---------------- */
-  var topbar = $('#topbar');
-  function onScroll() { topbar.classList.toggle('is-scrolled', window.scrollY > 20); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  var menuBtn = $('#menuBtn');
-  var menu = $('#mobileMenu');
-  function setMenu(open) {
-    menu.hidden = !open;
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    document.body.style.overflow = open ? 'hidden' : '';
-  }
-  menuBtn.addEventListener('click', function () { setMenu(menu.hidden); });
-  $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
-
-  /* ---------------- reveal on scroll ---------------- */
-  var revealIO = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        en.target.classList.add('is-in');
-        revealIO.unobserve(en.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  $$('.reveal').forEach(function (el) {
-    if (!el.closest('.hero')) revealIO.observe(el);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href');
+    var target = id === '#' ? null : document.querySelector(id);
+    if (!target) return;
+    e.preventDefault();
+    var wasOpen = menuOpen;
+    if (wasOpen) closeMenu();
+    setTimeout(function () { scrollToEl(target); }, wasOpen ? 350 : 0);
   });
 
-  /* ---------------- rank rail + active nav ---------------- */
-  var sections = ['opening', 'about', 'experience', 'projects', 'research', 'skills', 'education', 'endgame'];
-  var knight = $('#railKnight');
-  var railLinks = $$('.rail a');
-  var topLinks = $$('.toplinks a');
-  var current = -1;
-  function setActive(i) {
-    if (i === current) return;
-    current = i;
-    knight.style.setProperty('--i', i);
-    knight.classList.remove('hop');
-    void knight.offsetWidth;
-    knight.classList.add('hop');
-    railLinks.forEach(function (a, j) { a.classList.toggle('is-active', j === i); });
-    topLinks.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + sections[i]); });
+  /* ======================= loader ======================= */
+  var grid = $('#loaderGrid');
+  var countEl = $('#loaderCount');
+  var cells = [];
+  for (var r = 0; r < 8; r++) {
+    for (var f = 0; f < 8; f++) {
+      var i = document.createElement('i');
+      if ((r + f) % 2 === 1) i.className = 'd';
+      grid.appendChild(i);
+      cells.push(i);
+    }
   }
-  var secIO = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) setActive(sections.indexOf(en.target.id));
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  sections.forEach(function (id) { var s = document.getElementById(id); if (s) secIO.observe(s); });
-  setActive(0);
+  var order = cells.map(function (_, k) { return k; }).sort(function () { return Math.random() - 0.5; });
+  var sceneReady = false, fontsReady = false, loaded = false;
+  var t0 = performance.now();
+  var prog = 0, lit = 0;
+  window.addEventListener('scene:ready', function () { sceneReady = true; });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fontsReady = true; });
+  else fontsReady = true;
 
-  /* ---------------- hero rotator ---------------- */
+  // progress is a function of elapsed time, so it can't stall when frames are throttled
+  var finishAt = 0, finishFrom = 0;
+  function loaderTick() {
+    if (loaded) return;
+    var el = performance.now() - t0;
+    var ready = (sceneReady && fontsReady) || el > 4500;
+    if (ready && !finishAt && el > (reduced ? 0 : 1400)) { finishAt = el; finishFrom = prog; }
+    if (finishAt) prog = finishFrom + (100 - finishFrom) * Math.min(1, (el - finishAt) / 550);
+    else prog = 90 * (1 - Math.exp(-el / 1600));
+    countEl.textContent = String(Math.floor(prog)).padStart(2, '0');
+    var want = Math.floor(prog / 100 * 64);
+    while (lit < want) { cells[order[lit]].classList.add('on'); lit++; }
+    if (prog >= 99.9) finishLoading();
+    else setTimeout(loaderTick, 30);
+  }
+  setTimeout(function () { if (!loaded) finishLoading(); }, 7000);
+  function finishLoading() {
+    loaded = true;
+    countEl.textContent = '100';
+    cells.forEach(function (c) { c.classList.add('on'); });
+    setTimeout(function () {
+      root.classList.remove('is-loading');
+      root.classList.add('is-loaded');
+      if (lenis) lenis.start();
+      startSwap();
+      setTimeout(function () { var l = $('#loader'); if (l) l.style.display = 'none'; }, 1300);
+    }, reduced ? 0 : 280);
+  }
+  loaderTick();
+
+  /* ======================= hero title ======================= */
+  var ci = 0;
+  $$('.ht-line').forEach(function (line) {
+    var txt = line.textContent;
+    line.textContent = '';
+    for (var k = 0; k < txt.length; k++) {
+      var s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = txt[k];
+      s.style.setProperty('--i', ci++);
+      line.appendChild(s);
+    }
+  });
+
   var phrases = [
-    'listens in ten languages',
-    'cites the exact clause',
-    'never mixes up a cat and a dog',
-    'counts a crowd in real time',
-    'predicts when a machine will fail'
+    'listens in ten languages.',
+    'cites the exact clause.',
+    'never mixes up a cat and a dog.',
+    'counts a crowd in real time.',
+    'predicts when a machine will fail.'
   ];
-  var rot = $('#rotator');
-  var pi = 0;
-  if (!reduced) {
+  function startSwap() {
+    var el = $('#swap');
+    if (!el || reduced) return;
+    el.textContent = phrases[0];
+    var idx = 0;
     setInterval(function () {
-      rot.classList.add('out');
+      el.classList.add('out');
       setTimeout(function () {
-        pi = (pi + 1) % phrases.length;
-        rot.textContent = phrases[pi];
-        rot.classList.remove('out');
-      }, 350);
-    }, 2800);
+        idx = (idx + 1) % phrases.length;
+        el.textContent = phrases[idx];
+        el.classList.remove('out');
+      }, 380);
+    }, 2700);
   }
 
-  /* ---------------- hero board: the Opera Game ---------------- */
-  var START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
-  var GAME = [
-    ['e4', [['e2', 'e4']]], ['e5', [['e7', 'e5']]],
-    ['Nf3', [['g1', 'f3']]], ['d6', [['d7', 'd6']]],
-    ['d4', [['d2', 'd4']]], ['Bg4', [['c8', 'g4']]],
-    ['dxe5', [['d4', 'e5']]], ['Bxf3', [['g4', 'f3']]],
-    ['Qxf3', [['d1', 'f3']]], ['dxe5', [['d6', 'e5']]],
-    ['Bc4', [['f1', 'c4']]], ['Nf6', [['g8', 'f6']]],
-    ['Qb3', [['f3', 'b3']]], ['Qe7', [['d8', 'e7']]],
-    ['Nc3', [['b1', 'c3']]], ['c6', [['c7', 'c6']]],
-    ['Bg5', [['c1', 'g5']]], ['b5', [['b7', 'b5']]],
-    ['Nxb5', [['c3', 'b5']]], ['cxb5', [['c6', 'b5']]],
-    ['Bxb5+', [['c4', 'b5']]], ['Nbd7', [['b8', 'd7']]],
-    ['O-O-O', [['e1', 'c1'], ['a1', 'd1']]], ['Rd8', [['a8', 'd8']]],
-    ['Rxd7', [['d1', 'd7']]], ['Rxd7', [['d8', 'd7']]],
-    ['Rd1', [['h1', 'd1']]], ['Qe6', [['e7', 'e6']]],
-    ['Bxd7+', [['b5', 'd7']]], ['Nxd7', [['f6', 'd7']]],
-    ['Qb8+', [['b3', 'b8']]], ['Nxb8', [['d7', 'b8']]],
-    ['Rd8#', [['d1', 'd8']]]
-  ];
-  // rough engine-style evaluation after each ply (white's view, in pawns)
-  var EVAL = [0.3, 0.3, 0.4, 0.5, 0.4, 0.9, 0.8, 1.1, 1.2, 1.1, 1.3, 1.2, 2.4, 2.2, 2.6, 2.4, 2.8, 2.6,
-    3.4, 3.0, 3.2, 3.4, 4.5, 4.2, 5.5, 5.0, 6.0, 6.5, 9, 9, 20, 20, 20];
-
-  var heroEl = $('#heroBoard');
-  var hero = new MiniChess.Board(heroEl);
-  var listEl = $('#moveList');
-  var evalFill = $('#evalFill');
-  var toggleBtn = $('#heroToggle');
-  var ply = 0, playing = !reduced, visible = true, timer = null;
-
-  (function buildList() {
-    var html = '';
-    for (var i = 0; i < GAME.length; i += 2) {
-      html += '<li><span class="n">' + (i / 2 + 1) + '.</span>';
-      html += '<span class="m" data-ply="' + i + '">' + GAME[i][0] + '</span>';
-      if (GAME[i + 1]) html += '<span class="m" data-ply="' + (i + 1) + '">' + GAME[i + 1][0] + '</span>';
-      html += '</li>';
-    }
-    listEl.innerHTML = html;
-  })();
-  var moveSpans = $$('.m', listEl);
-
-  function setEval(p) {
-    var v = p === 0 ? 0.2 : EVAL[p - 1];
-    var pct = 50 + Math.max(-46, Math.min(46, v * 7));
-    if (p === GAME.length) pct = 100;
-    evalFill.style.height = pct + '%';
-  }
-  function highlightList() {
-    moveSpans.forEach(function (s) { s.classList.remove('is-cur', 'is-mate'); });
-    if (ply === 0) { listEl.scrollLeft = 0; return; }
-    var s = moveSpans[ply - 1];
-    s.classList.add(ply === GAME.length ? 'is-mate' : 'is-cur');
-    listEl.scrollTo({ left: s.offsetLeft - listEl.clientWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
-  }
-  function resetGame() {
-    hero.setPosition(START);
-    ply = 0;
-    highlightList();
-    setEval(0);
-  }
-  function schedule(ms) {
-    clearTimeout(timer);
-    if (playing && visible) timer = setTimeout(step, ms);
-  }
-  function step() {
-    if (ply >= GAME.length) {
-      clearTimeout(timer);
-      timer = setTimeout(function () { resetGame(); schedule(1100); }, 4200);
-      return;
-    }
-    var mv = GAME[ply];
-    hero.clearMarks();
-    mv[1].forEach(function (m) { hero.move(m[0], m[1]); });
-    hero.mark([mv[1][0][0], mv[1][0][1]]);
-    ply++;
-    if (mv[0].slice(-1) === '#') hero.mark([hero.kingSquare('b')], 'check');
-    else if (mv[0].slice(-1) === '+') hero.mark([hero.kingSquare(ply % 2 ? 'b' : 'w')], 'check');
-    highlightList();
-    setEval(ply);
-    schedule(ply === GAME.length ? 0 : 1150);
-  }
-  function setPlaying(p) {
-    playing = p;
-    toggleBtn.textContent = p ? '❚❚' : '▶';
-    toggleBtn.setAttribute('aria-label', p ? 'Pause the replay' : 'Play the replay');
-    if (p) schedule(300); else clearTimeout(timer);
-  }
-  toggleBtn.addEventListener('click', function () { setPlaying(!playing); });
-  new IntersectionObserver(function (e) {
-    visible = e[0].isIntersecting;
-    if (visible) schedule(600); else clearTimeout(timer);
-  }).observe(heroEl);
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) clearTimeout(timer); else schedule(600);
+  /* ======================= scene hooks ======================= */
+  var moveEl = $('#heroMove');
+  window.addEventListener('scene:move', function (e) {
+    var d = e.detail;
+    moveEl.textContent = d.san ? d.num + (d.white ? '. ' : '… ') + d.san : '—';
+    moveEl.classList.remove('pop');
+    void moveEl.offsetWidth;
+    moveEl.classList.add('pop');
   });
-  resetGame();
-  setPlaying(playing);
+  var toggle = $('#sceneToggle');
+  on(toggle, 'click', function () { window.dispatchEvent(new Event('scene:toggle')); });
+  window.addEventListener('scene:paused', function (e) {
+    toggle.textContent = e.detail ? '▶' : '❚❚';
+    toggle.setAttribute('aria-label', e.detail ? 'Play the game' : 'Pause the game');
+  });
+  if (reduced && toggle) toggle.style.display = 'none';
 
-  /* ---------------- project filter + spotlight ---------------- */
-  var chips = $$('.filters .chip');
-  var filterables = $$('.project, .mini');
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      var f = c.dataset.filter;
-      chips.forEach(function (x) { x.classList.toggle('is-on', x === c); x.setAttribute('aria-pressed', String(x === c)); });
-      filterables.forEach(function (el) {
-        var tags = (el.dataset.tags || '').split(' ');
-        el.classList.toggle('is-dim', f !== 'all' && tags.indexOf(f) === -1);
+  /* ======================= cursor ======================= */
+  var cursor = $('#cursor'), ring = $('#cursorRing'), dot = $('#cursorDot'), label = $('#cursorLabel');
+  var boardInfo = null;
+  if (finePointer) {
+    root.classList.add('has-cursor');
+    var mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+    var overEl = null;
+    window.addEventListener('pointermove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      overEl = e.target.closest ? e.target.closest('[data-cursor]') : null;
+      applyCursor();
+    }, { passive: true });
+    // content moves under a still pointer while scrolling — re-check what's under it
+    window.addEventListener('scroll', function () {
+      var under = document.elementFromPoint(mx, my);
+      overEl = under && under.closest ? under.closest('[data-cursor]') : null;
+      if (under && !under.closest('#top')) boardInfo = null;
+      applyCursor();
+    }, { passive: true });
+    window.addEventListener('pointerdown', function () { cursor.classList.add('is-down'); });
+    window.addEventListener('pointerup', function () { cursor.classList.remove('is-down'); });
+    document.addEventListener('mouseleave', function () { cursor.style.opacity = '0'; });
+    document.addEventListener('mouseenter', function () { cursor.style.opacity = '1'; });
+    window.addEventListener('scene:hover', function (e) { boardInfo = e.detail; applyCursor(); });
+    var curLabel = '';
+    var applyCursor = function () {
+      var txt = overEl && overEl.dataset.cursor;
+      var cls = '';
+      if (txt) { cls = 'is-hover'; }
+      else if (boardInfo && !(document.elementFromPoint(mx, my) || document.body).closest('a,button')) {
+        cls = 'is-board';
+        txt = boardInfo.sq + (boardInfo.piece ? ' · ' + boardInfo.piece : '');
+      }
+      cursor.classList.toggle('is-hover', cls === 'is-hover');
+      cursor.classList.toggle('is-board', cls === 'is-board');
+      if ((txt || '') !== curLabel) { curLabel = txt || ''; label.textContent = curLabel; }
+    };
+    (function follow() {
+      rx += (mx - rx) * 0.2;
+      ry += (my - ry) * 0.2;
+      dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+      ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
+      requestAnimationFrame(follow);
+    })();
+  }
+
+  /* ======================= magnetic + tilt + glow ======================= */
+  if (finePointer && !reduced) {
+    $$('.magnetic').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var b = el.getBoundingClientRect();
+        var dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
+        el.style.transition = 'transform .15s linear';
+        el.style.transform = 'translate(' + dx * 0.28 + 'px,' + dy * 0.38 + 'px)';
+      });
+      el.addEventListener('pointerleave', function () {
+        el.style.transition = 'transform .7s cubic-bezier(.16,1,.3,1)';
+        el.style.transform = '';
       });
     });
-  });
-  $$('.project').forEach(function (p) {
-    p.addEventListener('pointermove', function (e) {
-      var r = p.getBoundingClientRect();
-      p.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      p.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    $$('.tilt').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var b = el.getBoundingClientRect();
+        var px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+        el.style.transform = 'perspective(1000px) rotateX(' + ((0.5 - py) * 8) + 'deg) rotateY(' + ((px - 0.5) * 10) + 'deg)';
+        el.style.setProperty('--mx', px * 100 + '%');
+        el.style.setProperty('--my', py * 100 + '%');
+      });
+      el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+    });
+  }
+  $$('.glow').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var b = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - b.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - b.top) + 'px');
     });
   });
 
-  /* ---------------- voice waveform ---------------- */
-  $$('.wave').forEach(function (w) {
-    var html = '';
-    for (var i = 0; i < 38; i++) {
-      var h = 18 + Math.round(Math.abs(Math.sin(i * 0.55)) * 70 + Math.random() * 12);
-      html += '<i style="--h:' + h + '%;--d:' + (Math.random() * 1.1).toFixed(2) + '"></i>';
+  /* ======================= menu ======================= */
+  var menu = $('#menu'), menuBtn = $('#menuToggle'), menuOpen = false, menuTimer;
+  function openMenu() {
+    menuOpen = true;
+    clearTimeout(menuTimer);
+    menu.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { menu.classList.add('is-open'); }); });
+    menuBtn.setAttribute('aria-expanded', 'true');
+    menuBtn.querySelector('.menu-word').textContent = 'Close';
+    if (lenis) lenis.stop(); else document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    menuOpen = false;
+    menu.classList.remove('is-open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.querySelector('.menu-word').textContent = 'Menu';
+    if (lenis) lenis.start(); else document.body.style.overflow = '';
+    menuTimer = setTimeout(function () { menu.hidden = true; }, 900);
+  }
+  on(menuBtn, 'click', function () { menuOpen ? closeMenu() : openMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menuOpen) closeMenu(); });
+
+  /* ======================= manifesto words ======================= */
+  var mText = $('#manifestoText');
+  var words = [];
+  (function split(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (ch) {
+      if (ch.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        ch.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          var s = document.createElement('span');
+          s.className = 'w';
+          s.textContent = part;
+          frag.appendChild(s);
+          words.push(s);
+        });
+        node.replaceChild(frag, ch);
+      } else if (ch.nodeType === 1) {
+        split(ch);
+      }
+    });
+  })(mText);
+  if (reduced) words.forEach(function (w) { w.classList.add('on'); });
+
+  /* ======================= horizontal work ======================= */
+  var work = $('#work'), track = $('#workTrack'), workBar = $('#workBar');
+  var panels = $$('.panel');
+  var workDist = 0;
+  function sizeWork() {
+    if (innerWidth <= 900) {
+      work.style.height = '';
+      track.style.transform = '';
+      workDist = 0;
+      return;
+    }
+    workDist = Math.max(0, track.scrollWidth - innerWidth);
+    work.style.height = (workDist + innerHeight) + 'px';
+  }
+
+  /* ======================= per-frame scroll work ======================= */
+  var nav = $('#nav'), bar = $('#progressBar');
+  var navNum = $('#navNum'), navName = $('#navName');
+  var SECTIONS = $$('[data-name]');
+  var NUM = { Opening: '00', Manifesto: '00', Work: '01', Experience: '02', Research: '03', Skills: '04', Journey: '05', Contact: '06' };
+  var lastName = '';
+  var lastY = -1, lastW = 0;
+
+  function frame() {
+    var y = window.scrollY;
+    if (y !== lastY || innerWidth !== lastW) {
+      lastY = y; lastW = innerWidth;
+      var max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
+      nav.classList.toggle('is-scrolled', y > 40);
+
+      // manifesto
+      if (!reduced) {
+        var mr = mText.getBoundingClientRect();
+        var mp = clamp((innerHeight * 0.85 - mr.top) / (mr.height + innerHeight * 0.3), 0, 1);
+        var n = Math.round(mp * words.length);
+        for (var k = 0; k < words.length; k++) words[k].classList.toggle('on', k < n);
+      }
+
+      // horizontal track
+      if (workDist > 0) {
+        var wr = work.getBoundingClientRect();
+        var wp = clamp(-wr.top / (wr.height - innerHeight), 0, 1);
+        track.style.transform = 'translate3d(' + (-wp * workDist) + 'px,0,0)';
+        workBar.style.transform = 'scaleX(' + wp + ')';
+      }
+      panels.forEach(function (p) {
+        if (p.classList.contains('is-in')) return;
+        var b = p.getBoundingClientRect();
+        if (b.left < innerWidth * 0.8 && b.right > 0 && b.top < innerHeight * 0.85 && b.bottom > 0) p.classList.add('is-in');
+      });
+
+      // section indicator
+      var name = 'Opening';
+      for (var s = 0; s < SECTIONS.length; s++) {
+        if (SECTIONS[s].getBoundingClientRect().top <= innerHeight * 0.45) name = SECTIONS[s].dataset.name;
+      }
+      if (name !== lastName) {
+        lastName = name;
+        navName.textContent = name;
+        navNum.textContent = NUM[name] || '00';
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ======================= reveal ======================= */
+  var revealSel = '.sec-head, .stat, .more-title, .side, .xp, .research-left, .paper, .legend, .graph-wrap, .tile, .contact-main, .puzzle-card';
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  $$(revealSel).forEach(function (el) {
+    el.classList.add('rv');
+    var sibs = Array.prototype.indexOf.call(el.parentNode.children, el);
+    if (el.matches('.stat, .side, .tile')) el.style.transitionDelay = (sibs % 4) * 90 + 'ms';
+    io.observe(el);
+  });
+  var resIO = new IntersectionObserver(function (en) {
+    if (en[0].isIntersecting) { en[0].target.classList.add('is-in'); resIO.disconnect(); }
+  }, { threshold: 0.3 });
+  resIO.observe($('#research'));
+
+  /* ======================= counters ======================= */
+  var cIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      cIO.unobserve(en.target);
+      var el = en.target, to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec || '0', 10), suf = el.dataset.suffix || '';
+      if (reduced) return;
+      var start = performance.now(), dur = 1600;
+      (function tick(now) {
+        var k = Math.min(1, (now - start) / dur);
+        var e = 1 - Math.pow(1 - k, 4);
+        el.textContent = (to * e).toFixed(dec) + suf;
+        if (k < 1) requestAnimationFrame(tick);
+      })(start);
+      setTimeout(function () { el.textContent = to.toFixed(dec) + suf; }, dur + 150);
+    });
+  }, { threshold: 0.5 });
+  $$('[data-to]').forEach(function (el) { cIO.observe(el); });
+
+  /* ======================= project visuals ======================= */
+  $$('.orb-bars').forEach(function (w) {
+    var n = parseInt(w.dataset.bars, 10) || 48, html = '';
+    for (var k = 0; k < n; k++) {
+      var h = (0.35 + Math.abs(Math.sin(k * 0.7)) * 0.55 + Math.random() * 0.1).toFixed(2);
+      html += '<i style="--r:' + (k * 360 / n) + 'deg;--h:' + h + ';--d:-' + (Math.random() * 1.2).toFixed(2) + 's"></i>';
+    }
+    w.innerHTML = html;
+  });
+  $$('.mini-wave').forEach(function (w) {
+    var n = parseInt(w.dataset.bars, 10) || 48, html = '';
+    for (var k = 0; k < n; k++) {
+      var h = Math.round(18 + Math.abs(Math.sin(k * 0.4)) * 70 + Math.random() * 12);
+      html += '<i style="--h:' + h + '%;--d:-' + (Math.random()).toFixed(2) + 's"></i>';
     }
     w.innerHTML = html;
   });
 
-  /* ---------------- agri greeting ---------------- */
   var greetings = [['नमस्ते', 'Hindi'], ['ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'Punjabi'], ['नमस्कार', 'Marathi'], ['Hello', 'English']];
-  var hello = $('#hello'), helloLang = $('#helloLang'), gi = 0;
-  if (!reduced) {
+  var hello = $('#hello'), langName = $('#langName'), gi = 0;
+  if (!reduced && hello) {
     setInterval(function () {
       hello.classList.add('out');
       setTimeout(function () {
         gi = (gi + 1) % greetings.length;
         hello.textContent = greetings[gi][0];
-        helloLang.textContent = greetings[gi][1];
+        langName.textContent = greetings[gi][1];
         hello.classList.remove('out');
-      }, 400);
-    }, 2300);
+      }, 420);
+    }, 2400);
   }
 
-  /* ---------------- crowd detection viz ---------------- */
-  (function () {
-    var field = $('#cvField'), countEl = $('#cvCount'), riskEl = $('#cvRisk');
+  var callClock = $('[data-clock]'), callT = 0;
+  setInterval(function () {
+    callT++;
+    if (callClock) callClock.textContent = String(Math.floor(callT / 60)).padStart(2, '0') + ':' + String(callT % 60).padStart(2, '0');
+  }, 1000);
+
+  (function crowd() {
+    var field = $('#cvField'), countEl2 = $('#cvCount'), riskEl = $('#cvRisk');
     if (!field) return;
-    var people = [];
-    var N = 18;
-    for (var i = 0; i < N; i++) {
+    var people = [], N = 20;
+    for (var k = 0; k < N; k++) {
       var p = document.createElement('div');
       p.className = 'person';
       p.style.left = (8 + Math.random() * 84) + '%';
@@ -262,106 +416,61 @@
       field.appendChild(p);
       people.push(p);
     }
-    var seen = 0, cvTimer = null;
+    var seen = 0, timer = null;
     function tick() {
       if (seen < N) { people[seen].classList.add('seen'); seen++; }
-      else {
-        people.forEach(function (p) { p.classList.remove('seen'); });
-        seen = 0;
-      }
-      people.forEach(function (p) {
-        if (Math.random() < 0.35) {
-          p.style.left = (8 + Math.random() * 84) + '%';
-          p.style.top = (14 + Math.random() * 74) + '%';
+      else { people.forEach(function (q) { q.classList.remove('seen'); }); seen = 0; }
+      people.forEach(function (q) {
+        if (Math.random() < 0.3) {
+          q.style.left = (8 + Math.random() * 84) + '%';
+          q.style.top = (14 + Math.random() * 74) + '%';
         }
       });
-      countEl.textContent = seen;
-      riskEl.textContent = seen > 13 ? 'high' : seen > 7 ? 'medium' : 'low';
-      riskEl.className = 'risk' + (seen > 13 ? ' high' : seen > 7 ? ' mid' : '');
+      countEl2.textContent = seen;
+      riskEl.textContent = seen > 14 ? 'high' : seen > 8 ? 'medium' : 'low';
+      riskEl.className = 'risk' + (seen > 14 ? ' high' : seen > 8 ? ' mid' : '');
     }
     new IntersectionObserver(function (e) {
-      clearInterval(cvTimer);
-      if (e[0].isIntersecting) cvTimer = setInterval(tick, reduced ? 2000 : 700);
+      clearInterval(timer);
+      if (e[0].isIntersecting) timer = setInterval(tick, reduced ? 2000 : 650);
     }).observe(field);
   })();
 
-  /* ---------------- research counters ---------------- */
-  var countIO = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (!en.isIntersecting) return;
-      countIO.unobserve(en.target);
-      var el = en.target, to = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10);
-      if (reduced) return;
-      var t0 = performance.now(), dur = 1400;
-      (function frame(t) {
-        var k = Math.min(1, (t - t0) / dur);
-        var e = 1 - Math.pow(1 - k, 3);
-        el.textContent = (to * e).toFixed(dec);
-        if (k < 1) requestAnimationFrame(frame);
-      })(t0);
-      setTimeout(function () { el.textContent = to.toFixed(dec); }, dur + 200);
-    });
-  }, { threshold: 0.6 });
-  $$('[data-count]').forEach(function (el) { countIO.observe(el); });
-
-  /* ---------------- skills board ---------------- */
-  var SKILLS = {
-    lang: ['Python', 'C++', 'SQL', 'TypeScript', 'JavaScript', 'HTML & CSS', 'DSA'],
-    genai: ['Generative AI', 'RAG', 'Agentic AI', 'LangChain', 'LlamaIndex', 'FAISS', 'ChromaDB', 'BM25', 'BGE Reranker',
-      'Groq', 'Gemini Live API', 'Whisper', 'NLLB-200', 'RAGAS', 'Tool Calling', 'Guardrails', 'Multilingual TTS'],
-    ml: ['Artificial Intelligence', 'Machine Learning', 'Scikit-learn', 'Pandas', 'Gradient Boosting', 'Explainable AI',
-      'Survival Analysis', 'Anomaly Detection', 'Topic Modelling', 'Forecasting', 'Probability & Stats', 'YOLOv8', 'OpenCV',
-      'Ultralytics', 'Deep Learning'],
-    data: ['PySpark', 'Microsoft Fabric', 'Delta Lake', 'Medallion Lakehouse', 'ETL Pipelines', 'Star Schema', 'Data Profiling',
-      'PostgreSQL', 'DBMS', 'Tableau', 'Data Visualization', 'Excel'],
-    build: ['FastAPI', 'React.js', 'Vite', 'Streamlit', 'Gradio', 'Flask', 'Docker', 'WebSockets', 'Render', 'Vercel',
-      'Jenkins CI/CD', 'GitHub', 'Web Development']
-  };
-  var PIECE = { lang: '♟︎', genai: '♛', ml: '♝', data: '♜', build: '♞' };
-  var ORDER = ['genai', 'ml', 'data', 'build', 'lang'];
-  var skillBoard = $('#skillBoard');
-  var items = [];
-  // interleave groups so the board reads as a mixed position, not a sorted list
-  var pools = ORDER.map(function (g) { return SKILLS[g].slice(); });
-  while (pools.some(function (p) { return p.length; })) {
-    pools.forEach(function (p, gi) { if (p.length) items.push([ORDER[gi], p.shift()]); });
-  }
-  skillBoard.innerHTML = items.map(function (it) {
-    return '<div class="skill" data-group="' + it[0] + '"><span class="g" aria-hidden="true">' + PIECE[it[0]] + '</span>' + it[1] + '</div>';
-  }).join('');
-  var skillEls = $$('.skill', skillBoard);
-  function paintChecker() {
-    var cols = getComputedStyle(skillBoard).gridTemplateColumns.split(' ').length;
-    skillEls.forEach(function (el, i) {
-      var r = Math.floor(i / cols), c = i % cols;
-      el.classList.toggle('dark', (r + c) % 2 === 1);
-    });
-  }
-  paintChecker();
-  window.addEventListener('resize', paintChecker);
-  var pieceChips = $$('.piece-chip');
-  pieceChips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      var g = c.dataset.group;
-      pieceChips.forEach(function (x) { x.classList.toggle('is-on', x === c); x.setAttribute('aria-pressed', String(x === c)); });
-      skillEls.forEach(function (el, i) {
-        var hit = g !== 'all' && el.dataset.group === g;
-        el.style.transitionDelay = hit && !reduced ? (i * 8) + 'ms' : '0ms';
-        el.classList.toggle('is-lit', hit);
-        el.classList.toggle('is-off', g !== 'all' && !hit);
-      });
+  /* ======================= experience accordion ======================= */
+  $$('.xp-head').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.parentNode;
+      var open = !item.classList.contains('is-open');
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.dataset.cursor = open ? 'Close' : 'Open';
+      setTimeout(function () { sizeWork(); if (lenis) lenis.resize(); }, 750);
     });
   });
 
-  /* ---------------- endgame puzzle ---------------- */
+  /* ======================= copy email ======================= */
+  var toast = $('#toast'), toastT;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+  on($('#copyEmail'), 'click', function () {
+    var email = 'sehalchodankar11@gmail.com';
+    var done = function () { showToast('Email copied ✓'); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(email).then(done, function () { showToast(email); });
+    else showToast(email);
+  });
+
+  /* ======================= puzzle ======================= */
   (function () {
     var el = $('#puzzleBoard');
-    var msg = $('#puzzleMsg');
-    var hintBtn = $('#hintBtn');
+    if (!el || !window.MiniChess) return;
+    var msg = $('#puzzleMsg'), hintBtn = $('#hintBtn');
     var PUZZLE = '6k1/pp3ppp/8/8/4b3/2N5/PP3PPP/3R2K1';
-    var board = new MiniChess.Board(el, { interactive: true });
+    var board = new window.MiniChess.Board(el, { interactive: true });
     var sel = null, solved = false;
-
     function say(text, cls) {
       msg.className = 'puzzle-msg' + (cls ? ' ' + cls : '');
       void msg.offsetWidth;
@@ -378,14 +487,12 @@
       board.clearMarks('sel');
       sel = null;
     }
-
     el.addEventListener('click', function (e) {
       if (solved) return;
       var sqEl = e.target.closest('.sq');
       if (!sqEl) return;
       var sq = sqEl.dataset.sq;
       var p = board.pieceAt(sq);
-
       if (p && p.color === 'w') {
         deselect();
         sel = sq;
@@ -406,29 +513,42 @@
         board.mark(['g8'], 'check');
         solved = true;
         hintBtn.textContent = 'reset';
-        say('Rd8# — checkmate. Now it’s my move: let’s talk →', 'win');
+        say('Rd8# — checkmate. Now it’s my move: let’s talk.', 'win');
+        showToast('Checkmate ♞ nicely played');
         return;
       }
       say('Not quite. Black’s king is boxed in by its own pawns — look at the back rank.', 'no');
     });
-
-    el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') reset();
-    });
-
     hintBtn.addEventListener('click', function () {
       if (solved) { reset(); return; }
       board.clearMarks('hint');
       board.mark(['d1', 'd8'], 'hint');
       say('The rook on d1 has a long, open file…');
     });
-
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label', 'Chess puzzle: White to play and mate in one. The solution is rook d1 to d8.');
     reset();
   })();
 
-  /* ---------------- misc ---------------- */
-  var y = $('#year');
-  if (y) y.textContent = new Date().getFullYear();
+  /* ======================= clock / year ======================= */
+  var clockEl = $('#clock');
+  var fmt = null;
+  try { fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e) {}
+  function tickClock() { if (clockEl && fmt) clockEl.textContent = fmt.format(new Date()); }
+  tickClock();
+  setInterval(tickClock, 1000);
+  var yEl = $('#year');
+  if (yEl) yEl.textContent = new Date().getFullYear();
+
+  /* ======================= init ======================= */
+  function onResize() {
+    sizeWork();
+    lastY = -1;
+    if (lenis) lenis.resize();
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('load', onResize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
+  sizeWork();
+  requestAnimationFrame(frame);
 })();
